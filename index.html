@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Қазақстан Тарихы — ЕНТ</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f14;
+  --surface:#161920;
+  --surface2:#1e2230;
+  --surface3:#252a3a;
+  --border:#2a3047;
+  --border2:#353d58;
+  --blue:#4f8ef7;
+  --blue-dim:#1e3a6e;
+  --gold:#f5c842;
+  --gold-dim:#3d3010;
+  --text:#f0f2f8;
+  --text2:#8b93b0;
+  --text3:#545d7a;
+  --correct:#22c55e;
+  --correct-bg:rgba(34,197,94,0.12);
+  --correct-border:rgba(34,197,94,0.35);
+  --wrong:#ef4444;
+  --wrong-bg:rgba(239,68,68,0.12);
+  --wrong-border:rgba(239,68,68,0.35);
+  --r:14px;
+  --r-sm:9px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  background:rgba(13,15,20,0.85);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  height:60px;
+  display:flex;align-items:center;
+}
+.nav-inner{
+  max-width:780px;margin:0 auto;padding:0 20px;
+  display:flex;align-items:center;gap:14px;width:100%;
+}
+.nav-logo{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:15px;font-weight:700;letter-spacing:0.05em;
+  color:var(--text);white-space:nowrap;
+}
+.nav-logo span{color:var(--blue)}
+.nav-timer{
+  margin-left:auto;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:16px;font-weight:700;
+  color:var(--gold);
+  background:var(--gold-dim);
+  border:1px solid rgba(245,200,66,0.2);
+  border-radius:8px;
+  padding:5px 14px;
+  letter-spacing:0.08em;
+  display:none;
+  white-space:nowrap;
+}
+.nav-timer.red{color:#ff6b6b;background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.25)}
+
+/* PROGRESS */
+.progress-bar-wrap{
+  position:fixed;top:60px;left:0;right:0;z-index:199;
+  padding:10px 20px;
+  background:rgba(13,15,20,0.9);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:none;
+}
+.progress-inner{max-width:780px;margin:0 auto;display:flex;gap:6px}
+.progress-seg{
+  flex:1;height:3px;border-radius:2px;
+  background:var(--surface3);cursor:pointer;
+  transition:background 0.3s;
+}
+.progress-seg.done{background:var(--gold)}
+.progress-seg.active{background:var(--blue)}
+
+/* MAIN */
+main{max-width:780px;margin:0 auto;padding:80px 16px 60px}
+main.has-progress{padding-top:106px}
+
+/* START SCREEN */
+.start-hero{
+  text-align:center;
+  padding:60px 24px 48px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:24px;
+  margin-bottom:16px;
+  position:relative;
+  overflow:hidden;
+}
+.start-hero::before{
+  content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);
+  width:400px;height:400px;
+  background:radial-gradient(circle, rgba(79,142,247,0.08) 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero-flag{font-size:56px;margin-bottom:20px;display:block}
+.hero-tag{
+  display:inline-block;
+  background:var(--blue-dim);
+  color:var(--blue);
+  font-size:11px;font-weight:700;letter-spacing:0.1em;
+  padding:4px 14px;border-radius:20px;
+  margin-bottom:18px;text-transform:uppercase;
+}
+.hero-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(26px,5vw,38px);
+  font-weight:700;
+  color:var(--text);
+  line-height:1.2;
+  margin-bottom:12px;
+}
+.hero-title em{font-style:normal;color:var(--blue)}
+.hero-desc{font-size:14px;color:var(--text2);max-width:400px;margin:0 auto 36px;line-height:1.7}
+.stats-row{
+  display:flex;justify-content:center;gap:32px;margin-bottom:36px;
+  flex-wrap:wrap;
+}
+.stat-item{text-align:center}
+.stat-num{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:28px;font-weight:700;color:var(--text);
+  display:block;line-height:1;margin-bottom:4px;
+}
+.stat-label{font-size:12px;color:var(--text3);font-weight:500}
+
+/* SECTION PILLS */
+.section-pills{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  margin-bottom:32px;
+}
+@media(max-width:480px){.section-pills{grid-template-columns:1fr}}
+.pill{
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;padding:12px 14px;text-align:left;
+  transition:border-color 0.2s;
+}
+.pill:hover{border-color:var(--border2)}
+.pill-num{
+  width:28px;height:28px;border-radius:7px;
+  background:var(--surface3);
+  color:var(--text2);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-family:'Space Grotesk',sans-serif;
+}
+.pill-text{font-size:12px;font-weight:600;color:var(--text2);line-height:1.3}
+
+.btn-start{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--blue);color:white;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:15px;font-weight:700;letter-spacing:0.02em;
+  padding:16px 40px;border-radius:12px;
+  border:none;cursor:pointer;
+  transition:all 0.2s;
+  box-shadow:0 0 0 0 rgba(79,142,247,0);
+}
+.btn-start:hover{
+  background:#3a7ef5;transform:translateY(-2px);
+  box-shadow:0 8px 30px rgba(79,142,247,0.3);
+}
+.btn-start:active{transform:translateY(0)}
+
+/* SECTION HEADER */
+.sec-header{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px 22px;
+  margin-bottom:14px;
+  display:flex;align-items:center;gap:16px;
+}
+.sec-badge{
+  width:44px;height:44px;border-radius:12px;
+  background:var(--blue-dim);
+  color:var(--blue);
+  font-family:'Space Grotesk',sans-serif;
+  font-size:18px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.sec-title{font-size:15px;font-weight:700;color:var(--text);line-height:1.3}
+.sec-desc{font-size:12px;color:var(--text3);margin-top:3px}
+.sec-progress-pill{
+  margin-left:auto;
+  background:var(--surface3);
+  border:1px solid var(--border);
+  color:var(--text2);
+  font-size:12px;font-weight:700;
+  padding:5px 12px;border-radius:20px;
+  white-space:nowrap;flex-shrink:0;
+  font-family:'Space Grotesk',sans-serif;
+}
+
+/* QUESTION CARD */
+.q-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:22px 22px 18px;
+  margin-bottom:10px;
+  transition:border-color 0.2s;
+}
+.q-card.answered{border-color:var(--border2)}
+.q-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
+.q-badge{
+  background:var(--surface3);
+  color:var(--text3);
+  font-family:'Space Grotesk',sans-serif;
+  font-size:10px;font-weight:700;letter-spacing:0.08em;
+  padding:4px 10px;border-radius:6px;
+  white-space:nowrap;flex-shrink:0;margin-top:2px;
+}
+.q-text{font-size:14px;font-weight:600;color:var(--text);line-height:1.65}
+.opts{display:flex;flex-direction:column;gap:7px}
+.opt{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 15px;
+  border:1.5px solid var(--border);
+  border-radius:var(--r-sm);
+  cursor:pointer;
+  font-size:13px;color:var(--text2);
+  background:var(--surface2);
+  transition:all 0.15s;
+  user-select:none;line-height:1.5;
+}
+.opt:hover:not(.locked){
+  border-color:var(--blue);
+  background:rgba(79,142,247,0.07);
+  color:var(--text);
+}
+.opt.selected{
+  border-color:var(--blue);
+  background:rgba(79,142,247,0.1);
+  color:var(--text);
+}
+.opt.correct{
+  border-color:var(--correct-border);
+  background:var(--correct-bg);
+  color:#86efac;
+}
+.opt.wrong{
+  border-color:var(--wrong-border);
+  background:var(--wrong-bg);
+  color:#fca5a5;
+}
+.opt.show-correct{
+  border-color:var(--correct-border);
+  background:var(--correct-bg);
+  color:#86efac;
+}
+.opt-key{
+  width:26px;height:26px;border-radius:6px;flex-shrink:0;
+  border:1.5px solid var(--border2);
+  background:var(--surface3);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;
+  color:var(--text3);transition:all 0.15s;
+}
+.opt.selected .opt-key{background:var(--blue);border-color:var(--blue);color:white}
+.opt.correct .opt-key{background:var(--correct);border-color:var(--correct);color:white}
+.opt.wrong .opt-key{background:var(--wrong);border-color:var(--wrong);color:white}
+.opt.show-correct .opt-key{background:var(--correct);border-color:var(--correct);color:white}
+
+.check-btn{
+  margin-top:12px;
+  display:inline-flex;align-items:center;gap:6px;
+  background:transparent;border:1px solid var(--border2);
+  color:var(--text3);font-size:11px;font-weight:600;
+  padding:7px 14px;border-radius:7px;cursor:pointer;
+  transition:all 0.15s;font-family:'Manrope',sans-serif;
+}
+.check-btn:hover{border-color:var(--blue);color:var(--blue)}
+
+.feedback{
+  margin-top:12px;padding:10px 14px;border-radius:9px;
+  font-size:12px;font-weight:600;line-height:1.5;
+}
+.feedback.ok{background:var(--correct-bg);color:#86efac;border:1px solid var(--correct-border)}
+.feedback.err{background:var(--wrong-bg);color:#fca5a5;border:1px solid var(--wrong-border)}
+
+/* NAV ROW */
+.nav-row{
+  display:flex;gap:10px;margin-top:24px;align-items:center;flex-wrap:wrap;
+}
+.btn-nav{
+  padding:13px 24px;border-radius:11px;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:0.04em;
+  cursor:pointer;border:none;transition:all 0.15s;
+}
+.btn-next{background:var(--blue);color:white;flex:1}
+.btn-next:hover:not(:disabled){background:#3a7ef5;transform:translateY(-1px)}
+.btn-next:disabled{background:var(--surface3);color:var(--text3);cursor:not-allowed;transform:none}
+.btn-back{background:var(--surface2);color:var(--text2);border:1px solid var(--border2)}
+.btn-back:hover{background:var(--surface3);color:var(--text)}
+.btn-finish{background:var(--gold);color:#1a1400}
+.btn-finish:hover:not(:disabled){background:#e8b820;transform:translateY(-1px)}
+.btn-finish:disabled{background:var(--surface3);color:var(--text3);cursor:not-allowed;transform:none}
+.answered-count{
+  margin-left:auto;font-size:12px;color:var(--text3);font-weight:600;
+  white-space:nowrap;
+}
+.answered-count span{color:var(--text2)}
+
+/* RESULT */
+.result-wrap{padding:20px 0}
+.result-hero{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:48px 28px 40px;
+  text-align:center;
+  margin-bottom:14px;
+  position:relative;overflow:hidden;
+}
+.result-hero::before{
+  content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);
+  width:360px;height:360px;
+  background:radial-gradient(circle, rgba(245,200,66,0.07) 0%, transparent 70%);
+  pointer-events:none;
+}
+.result-icon{font-size:56px;margin-bottom:16px;display:block}
+.result-pct{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:72px;font-weight:800;
+  color:var(--text);line-height:1;
+  margin-bottom:6px;
+}
+.result-pct-label{font-size:13px;color:var(--text3);margin-bottom:20px}
+.result-grade{
+  display:inline-block;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:14px;font-weight:700;
+  padding:8px 22px;border-radius:30px;
+  margin-bottom:10px;
+}
+.g5{background:rgba(34,197,94,0.15);color:#86efac;border:1px solid rgba(34,197,94,0.25)}
+.g4{background:rgba(79,142,247,0.15);color:#93b5fc;border:1px solid rgba(79,142,247,0.25)}
+.g3{background:rgba(245,200,66,0.12);color:#fde68a;border:1px solid rgba(245,200,66,0.2)}
+.g2{background:rgba(239,68,68,0.12);color:#fca5a5;border:1px solid rgba(239,68,68,0.2)}
+.result-msg{font-size:13px;color:var(--text2);max-width:360px;margin:0 auto}
+
+.result-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
+  margin:24px 0;
+}
+@media(max-width:480px){.result-grid{grid-template-columns:repeat(3,1fr)}}
+.result-tile{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;padding:14px 8px;text-align:center;
+}
+.result-tile-num{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:20px;font-weight:800;
+  margin-bottom:4px;
+}
+.result-tile-label{font-size:10px;color:var(--text3);font-weight:600;line-height:1.3}
+.rt-good{color:var(--correct)}
+.rt-mid{color:var(--gold)}
+.rt-bad{color:var(--wrong)}
+
+.result-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.btn-restart{
+  background:var(--blue);color:white;
+  font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+  padding:13px 28px;border-radius:11px;border:none;cursor:pointer;
+  transition:all 0.15s;
+}
+.btn-restart:hover{background:#3a7ef5;transform:translateY(-1px)}
+.btn-review{
+  background:var(--surface2);color:var(--text2);
+  border:1px solid var(--border2);
+  font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;
+  padding:13px 28px;border-radius:11px;cursor:pointer;
+  transition:all 0.15s;
+}
+.btn-review:hover{background:var(--surface3);color:var(--text)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+@media(max-width:600px){
+  .sec-header{padding:16px}
+  .q-card{padding:18px 16px 16px}
+  .result-hero{padding:36px 20px 32px}
+  .result-pct{font-size:56px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">🇰🇿 <span>ЕНТ</span> Тарих</div>
+    <div class="nav-timer" id="timerEl">45:00</div>
+  </div>
+</nav>
+
+<div class="progress-bar-wrap" id="progWrap">
+  <div class="progress-inner" id="progInner"></div>
+</div>
+
+<main id="main"></main>
+
+<script>
+const S=[
+  {
+    title:"Ежелгі дәуір және көне мемлекеттер",
+    desc:"Сақтар, үйсіндер, қаңлылар, ғұндар",
+    q:[
+      {q:"Сақ тайпаларының негізгі үш тобының бірі — «теңіз арғы сақтар» деп аталған топ:",o:["Тиграхауда","Хаомаварга","Парадарайя","Массагеттер","Дайлар"],a:2},
+      {q:"Б.з.б. IV ғасырда парсы патшасы Кирге қарсы соғысып, оны жеңген сақ патшайымы:",o:["Зарина","Томирис","Спаретра","Амага","Аурдзасп"],a:1},
+      {q:"Бесшатыр қорғандары кімнің жерлеу орны деп есептеледі?",o:["Ғұн билеушілері","Сақ патшалары","Үйсін хандары","Қаңлы билеушілері","Қимақ қағандары"],a:1},
+      {q:"Үйсіндердің мемлекетіндегі жоғарғы билеушінің атағы:",o:["Шаньюй","Гуньмо (Күнби)","Жабғу","Қаған","Хан"],a:1},
+      {q:"Қаңлы мемлекетінің орналасқан аймағы:",o:["Жетісу алқабы","Сырдария бойы мен Арал маңы","Ертіс өңірі","Оңтүстік Сібір","Шығыс Қазақстан"],a:1},
+      {q:"Б.з.б. II ғасырда Жетісудағы сақ жерлерін мекендеген тайпа:",o:["Массагеттер","Үйсіндер","Қаңлылар","Ғұндар","Дайлар"],a:1},
+      {q:"Ғұн мемлекетінің жоғарғы билеушісі қалай аталды?",o:["Гуньмо","Шаньюй","Жабғу","Тегін","Ябгу"],a:1},
+      {q:"Алтай өңіріндегі «Мұзтау» (Пазырық) қорғандарының мерзімі:",o:["Б.з.б. XV–XII ғғ.","Б.з.б. V–III ғғ.","Б.з.д. I–III ғғ.","Б.з. IV–VI ғғ.","Б.з.б. X–VIII ғғ."],a:1},
+      {q:"Геродот жазбасында сақтардың «биік таулардың бауырында» тұрған көршілері:",o:["Массагеттер","Дайлар","Аргиппейлер","Исседондар","Тиссагеттер"],a:2},
+      {q:"Үйсіндердің шығу тегі туралы мәлімет қалдырған қытай тарихшысы:",o:["Страбон","Геродот","Сыма Цянь","Ктесий","Птолемей"],a:2},
+    ]
+  },
+  {
+    title:"Орта ғасырлар: қағанаттар мен хандықтар",
+    desc:"Түркі қағанаты, Қарахан, Қыпшақ, Алтын Орда",
+    q:[
+      {q:"Түркі қағанатын негіздеген рудың аты:",o:["Ашина","Дулу","Нушиби","Қарлұқ","Оғыз"],a:0},
+      {q:"552 жылы Батыс Гокюрк империясынан бөлініп шыққан мемлекет:",o:["Қарлұқ қағанаты","Шығыс Түркі қағанаты","Батыс Түркі қағанаты","Оғыз мемлекеті","Қимақ қағанаты"],a:1},
+      {q:"Қарахан мемлекетінде ислам дінін ресми қабылдаған билеуші:",o:["Білге қаған","Сатук Боғра хан","Қадыр хан","Арслан хан","Тоңра Иге"],a:1},
+      {q:"«Диуани лұғат ат-түрк» еңбегінің авторы:",o:["Жүсіп Баласағұн","Махмуд Қашғари","Қожа Ахмет Яссауи","Ахмет Иүгінеки","Рашид ад-Дин"],a:1},
+      {q:"Алтын Орданың астанасы:",o:["Отырар","Сарай-Бату","Ұлытау","Сығанақ","Жент"],a:1},
+      {q:"Алтын Орданың ең гүлденген кезеңіндегі ханы:",o:["Батый хан","Берке хан","Өзбек хан","Жәнібек хан","Тоқтамыс хан"],a:2},
+      {q:"«Дешті-Қыпшақ» сөзінің мағынасы:",o:["Қыпшақ таулары","Қыпшақ даласы","Қыпшақ өзені","Қыпшақ қалалары","Қыпшақ елі"],a:1},
+      {q:"Оғыз мемлекетінің астанасы:",o:["Сауран","Янгикент","Жент","Сығанақ","Отырар"],a:1},
+      {q:"Моңғол жаулауы кезінде Отырар қаласының қорғанысын басқарған әкім:",o:["Тимур Мелик","Хайыр хан (Ғайыр хан)","Кокэ-Илге","Жошы хан","Субэдей"],a:1},
+      {q:"1227 жылы Шыңғыс ханнан қай аймақты мұраға алған ұлы:",o:["Жошы","Шағатай","Үгедей","Төле","Хулагу"],a:0},
+    ]
+  },
+  {
+    title:"Қазақ хандығының құрылуы мен дамуы",
+    desc:"XV–XVIII ғасырлар: Керей, Жәнібек, Абылай хан",
+    q:[
+      {q:"Қазақ хандығы құрылған жыл:",o:["1456","1465","1470","1480","1500"],a:1},
+      {q:"Қазақ хандығын негіздеген сұлтандар:",o:["Әбілхайыр мен Ноғай","Керей мен Жәнібек","Тахир мен Сейткали","Бұрындық пен Қасым","Хакназар мен Тауекел"],a:1},
+      {q:"Қазақ хандығының алғашқы орналасқан жері:",o:["Сырдария бойы","Моғолстандағы Шу мен Талас өзендерінің бойы","Жайық өңірі","Ертіс бойы","Балқаш маңы"],a:1},
+      {q:"«Қасым ханның қасқа жолы» деген заңдар жинағын жасаған хан:",o:["Керей хан","Жәнібек хан","Қасым хан","Хакназар хан","Есім хан"],a:2},
+      {q:"«Есім ханның ескі жолы» заң жинағы қашан жасалды?",o:["XV ғасырда","XVI ғасырдың басында","XVII ғасырдың басында","XVIII ғасырда","XIV ғасырда"],a:2},
+      {q:"1723 жылғы жоңғар шабуылы халық жадында қалай аталады?",o:["Орбұлақ шайқасы","Аңырақай шайқасы","Ақтабан шұбырынды","Бұланты шайқасы","Үш жүздің бірігуі"],a:2},
+      {q:"1726 жылы Ордабасы тауындағы жиын нені шешті?",o:["Ресеймен бейбітшілік","Үш жүздің жоңғарға қарсы бірігуін","Хандықтың бөлінуін","Жаңа хан сайлауын","Сауда жолдарын"],a:1},
+      {q:"1730 жылғы Аңырақай шайқасын басқарған қолбасшы:",o:["Абылай хан","Тауке хан","Бөгембай батыр","Қабанбай батыр","Жәнібек батыр"],a:2},
+      {q:"Абылай ханның нақты аты:",o:["Абылай","Уәли","Әбілмансұр","Барақ","Болат"],a:2},
+      {q:"«Жеті жарғы» кодексін жасаған хан:",o:["Қасым хан","Есім хан","Тауке хан","Абылай хан","Хакназар хан"],a:2},
+    ]
+  },
+  {
+    title:"Ресей отаршылдығы мен ұлт-азаттық күрес",
+    desc:"XVIII–XX ғ.б.: реформалар, көтерілістер, Алашорда",
+    q:[
+      {q:"Кіші жүз ханы Әбілхайыр Ресей қарамағына өтуі туралы өтініш жасаған жыл:",o:["1718","1723","1731","1740","1745"],a:2},
+      {q:"1822 жылғы «Сібір қырғыздары туралы Жарғының» авторы:",o:["Игельстром","Сперанский","Черняев","Перовский","Колпаковский"],a:1},
+      {q:"1837–1847 жылдары Ресей отаршылдығына қарсы күрес жүргізген халық батыры:",o:["Сырым Датов","Исатай Тайманов","Кенесары Қасымов","Махамбет Өтемісов","Жоламан Тіленшіұлы"],a:2},
+      {q:"Кенесары Қасымов қай жылы хан деп жарияланды?",o:["1837","1840","1841","1845","1847"],a:2},
+      {q:"1916 жылғы ұлт-азаттық көтерілістің басты себебі:",o:["Жер реформасы","Патша жарлығымен қазақтарды майдан тылына жұмысқа алу","Дін мәселесі","Сауда шектеулері","Хандықты жою"],a:1},
+      {q:"1916 жылғы Торғай облысындағы көтерілісті басқарған жетекші:",o:["Амангелді Иманов","Әліби Жангелдин","Бекболат Әшекеев","Ұзақ Дүйсенбиев","Мұқан Айтпенов"],a:0},
+      {q:"1905 жылы «Серке» газетін шығара бастаған қайраткер:",o:["А. Байтұрсынов","Ә. Бөкейханов","М. Дулатов","Ж. Ақбаев","Б. Қаратаев"],a:0},
+      {q:"«Оян, қазақ!» еңбегінің авторы:",o:["Ахмет Байтұрсынов","Міржақып Дулатов","Мағжан Жұмабаев","Шәкәрім Құдайбердіұлы","Абай Құнанбаев"],a:1},
+      {q:"«Алаш» партиясы және Алашорда үкіметі құрылған жыл:",o:["1905","1910","1917","1920","1916"],a:2},
+      {q:"Алашорда үкіметінің төрағасы:",o:["Ахмет Байтұрсынов","Мұстафа Шоқай","Әлихан Бөкейханов","Міржақып Дулатов","Халел Досмұхамедов"],a:2},
+    ]
+  },
+  {
+    title:"Кеңес дәуірі және Тәуелсіз Қазақстан",
+    desc:"1920–2000 жж: ҚАССР, тәуелсіздік, астана",
+    q:[
+      {q:"Қазақ АССР құрылған жыл:",o:["1918","1920","1925","1930","1936"],a:1},
+      {q:"1925 жылы «Қырғыз» АССР-і қалай аталды?",o:["Қазақ АССР","Қазақ КСР","Қазақстан Республикасы","Сырдария АССР","Алаш Республикасы"],a:0},
+      {q:"1930–1933 жылдары ашаршылықта қайтыс болған қазақтардың шамамен саны:",o:["500 мың","1 миллион","1,5 миллионнан астам","3 миллион","200 мың"],a:2},
+      {q:"Түркістан-Сібір темір жолы (Түрксіб) іске қосылған жыл:",o:["1925","1927","1930","1935","1940"],a:2},
+      {q:"Ұлы Отан соғысында Қазақстаннан майданға жіберілген жауынгерлер саны шамамен:",o:["200 мың","500 мың","1,2 миллион","2 миллион","300 мың"],a:2},
+      {q:"Семей ядролық сынақ полигоны жабылған жыл:",o:["1985","1989","1991","1995","1987"],a:1},
+      {q:"Қазақстан тәуелсіздігін жариялаған күн:",o:["25 қазан 1990","16 желтоқсан 1991","1 желтоқсан 1991","21 желтоқсан 1991","25 желтоқсан 1991"],a:1},
+      {q:"Қазақстан Республикасының бірінші Президенті:",o:["Қасым-Жомарт Тоқаев","Нұрсұлтан Назарбаев","Серікболсын Әбділдин","Олжас Сүлейменов","Ақежан Қажыгелдин"],a:1},
+      {q:"Қазақстан астанасы Астанаға (қазіргі Астана қ.) көшірілген жыл:",o:["1995","1996","1997","1998","2000"],a:2},
+      {q:"1986 жылы Алматыдағы Желтоқсан оқиғасының тікелей себебі:",o:["Экономикалық дағдарыс","Динмұхамед Қонаевтың орнына орыс кадрын тағайындау","Тіл туралы заң","Ядролық сынақтар","Жер реформасы"],a:1},
+    ]
+  }
+];
+
+let sec=0,ans=S.map(()=>Array(10).fill(-1)),rev=S.map(()=>Array(10).fill(false));
+let timeLeft=45*60,timerInterval=null,started=false;
+const L=['A','B','C','D','E'];
+const secNames=['Ежелгі дәуір','Орта ғасырлар','Қазақ хандығы','Отаршылдық','Кеңес дәуірі'];
+
+function fmt(s){return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+
+function startTimer(){
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    const el=document.getElementById('timerEl');
+    if(el){el.textContent=fmt(timeLeft);el.className='nav-timer'+(timeLeft<300?' red':'')}
+    if(timeLeft<=0){clearInterval(timerInterval);showResult()}
+  },1000);
+}
+
+function updateProg(){
+  const w=document.getElementById('progWrap'),p=document.getElementById('progInner');
+  w.style.display='block';
+  document.getElementById('main').className='has-progress';
+  p.innerHTML=S.map((_,i)=>`<div class="progress-seg ${i<sec?'done':i===sec?'active':''}" onclick="jumpSec(${i})"></div>`).join('');
+}
+
+function jumpSec(i){if(i<=sec||ans[sec].every(a=>a!==-1)){sec=i;renderSec()}}
+
+function renderStart(){
+  document.getElementById('timerEl').style.display='none';
+  document.getElementById('progWrap').style.display='none';
+  document.getElementById('main').className='';
+  document.getElementById('main').innerHTML=`
+    <div class="start-hero">
+      <span class="hero-flag">🇰🇿</span>
+      <div class="hero-tag">ЕНТ / ҰБТ · 2025–2026</div>
+      <h1 class="hero-title">Қазақстан <em>тарихы</em></h1>
+      <p class="hero-desc">ЕНТ форматындағы дайындық тесті. Тіркелу керек емес — тікелей бастаңыз!</p>
+      <div class="stats-row">
+        <div class="stat-item"><span class="stat-num">50</span><span class="stat-label">Сұрақ</span></div>
+        <div class="stat-item"><span class="stat-num">5</span><span class="stat-label">Бөлім</span></div>
+        <div class="stat-item"><span class="stat-num">45</span><span class="stat-label">Минут</span></div>
+      </div>
+      <div class="section-pills">
+        ${S.map((s,i)=>`<div class="pill"><div class="pill-num">${i+1}</div><div class="pill-text">${s.title}</div></div>`).join('')}
+      </div>
+      <button class="btn-start" onclick="startTest()">Тестті бастау →</button>
+    </div>`;
+}
+
+function startTest(){
+  started=true;
+  const t=document.getElementById('timerEl');
+  t.style.display='block';t.textContent='45:00';
+  startTimer();renderSec();
+}
+
+function renderSec(scrollToTop=true){
+  updateProg();
+  const s=S[sec];
+  const done=ans[sec].filter(a=>a!==-1).length;
+  const allDone=done===10;
+  let h=`<div class="sec-header">
+    <div class="sec-badge">${sec+1}</div>
+    <div><div class="sec-title">${s.title}</div><div class="sec-desc">${s.desc}</div></div>
+    <div class="sec-progress-pill">${done}/10</div>
+  </div>`;
+  s.q.forEach((q,qi)=>{
+    const ua=ans[sec][qi],isRev=rev[sec][qi];
+    h+=`<div class="q-card${ua!==-1?' answered':''}" id="qc${qi}">
+      <div class="q-top">
+        <div class="q-badge">№${sec*10+qi+1}</div>
+        <div class="q-text">${q.q}</div>
+      </div>
+      <div class="opts">
+        ${q.o.map((o,oi)=>{
+          let c='opt';
+          if(isRev){c+=' locked';if(oi===q.a)c+=' correct';else if(oi===ua&&ua!==q.a)c+=' wrong';}
+          else if(oi===ua)c+=' selected';
+          return `<div class="${c}" onclick="pick(${qi},${oi})">
+            <div class="opt-key">${L[oi]}</div><span>${o}</span></div>`;
+        }).join('')}
+      </div>
+      ${(ua!==-1&&!isRev)?`<button class="check-btn" onclick="revQ(${qi})">✓ Тексеру</button>`:''}
+      ${isRev?`<div class="feedback ${ua===q.a?'ok':'err'}">${ua===q.a?'✅ Дұрыс жауап!':`❌ Қате — Дұрыс жауап: <strong>${L[q.a]}. ${q.o[q.a]}</strong>`}</div>`:''}
+    </div>`;
+  });
+  h+=`<div class="nav-row">
+    ${sec>0?`<button class="btn-nav btn-back" onclick="prevSec()">← Артқа</button>`:''}
+    ${sec<4
+      ?`<button class="btn-nav btn-next" onclick="nextSec()" ${!allDone?'disabled':''}>Келесі бөлім →</button>`
+      :`<button class="btn-nav btn-finish" onclick="showResult()" ${!allDone?'disabled':''}>🏆 Нәтижені көру</button>`}
+    <div class="answered-count">Жауап: <span>${done}/10</span></div>
+  </div>`;
+  document.getElementById('main').innerHTML=h;
+  if(scrollToTop) window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function pick(qi,oi){
+  if(rev[sec][qi])return;
+  ans[sec][qi]=oi;
+  renderSec(false);
+}
+
+function revQ(qi){
+  rev[sec][qi]=true;
+  renderSec(false);
+}
+
+function nextSec(){if(sec<4){sec++;renderSec()}}
+function prevSec(){if(sec>0){sec--;renderSec()}}
+
+function showResult(){
+  clearInterval(timerInterval);
+  document.getElementById('progWrap').style.display='none';
+  document.getElementById('main').className='';
+  let total=0;
+  const scores=S.map((s,si)=>{let x=0;ans[si].forEach((a,i)=>{if(a===s.q[i].a)x++;});total+=x;return x;});
+  const pct=Math.round(total/50*100);
+  let grade,gc,icon,msg;
+  if(pct>=86){grade='Өте жақсы — 5';gc='g5';icon='🏆';msg='Тамаша! ЕНТ-ке дайынсыз.'}
+  else if(pct>=71){grade='Жақсы — 4';gc='g4';icon='🎯';msg='Жақсы нәтиже! Кемшіл тақырыптарды қайталаңыз.'}
+  else if(pct>=51){grade='Қанағаттанарлық — 3';gc='g3';icon='📚';msg='Жеткілікті, бірақ тереңірек оқу қажет.'}
+  else{grade='Қанағатсыз — 2';gc='g2';icon='💪';msg='Тарихты толығырақ қайталаңыз!'}
+
+  document.getElementById('main').innerHTML=`
+    <div class="result-wrap">
+      <div class="result-hero">
+        <span class="result-icon">${icon}</span>
+        <div class="result-pct">${total}<span style="font-size:28px;color:var(--text3)">/50</span></div>
+        <div class="result-pct-label">Дұрыс жауап · ${pct}%</div>
+        <div class="result-grade ${gc}">${grade}</div>
+        <p class="result-msg">${msg}</p>
+        <div class="result-grid">
+          ${scores.map((s,i)=>`<div class="result-tile">
+            <div class="result-tile-num ${s>=8?'rt-good':s>=5?'rt-mid':'rt-bad'}">${s}<span style="font-size:12px;font-weight:500;color:var(--text3)">/10</span></div>
+            <div class="result-tile-label">${secNames[i]}</div>
+          </div>`).join('')}
+        </div>
+        <div class="result-btns">
+          <button class="btn-restart" onclick="restart()">🔄 Қайта өту</button>
+          <button class="btn-review" onclick="review()">📋 Қателерді тексеру</button>
+        </div>
+      </div>
+    </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function restart(){
+  sec=0;ans=S.map(()=>Array(10).fill(-1));rev=S.map(()=>Array(10).fill(false));
+  timeLeft=45*60;clearInterval(timerInterval);
+  document.getElementById('timerEl').style.display='none';
+  started=false;renderStart();
+}
+
+function review(){
+  sec=0;rev=S.map(()=>Array(10).fill(true));
+  document.getElementById('timerEl').style.display='none';
+  updateProg();renderSec();
+}
+
+renderStart();
+</script>
+</body>
+</html>
